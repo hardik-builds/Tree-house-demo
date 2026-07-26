@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASH Solutions — Tree House Real Estate System Demo</title>
+<style>
+  :root {
+    --ink: #1B2A2F;
+    --accent: #1F4E5F;
+    --accent-dark: #163A47;
+    --gold: #B8863B;
+    --gold-light: #F3E9D6;
+    --cream: #FAF7F2;
+    --surface: #FFFFFF;
+    --border: #E4DDD0;
+    --muted: #6B7B7F;
+    --good: #2E7D4F;
+    --good-bg: #E7F4EC;
+    --warn-bg: #FBF0DE;
+    --busy: #B0362E;
+    --busy-bg: #FBE9E9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--cream); color: var(--ink); }
+  .display { font-family: Georgia, 'Times New Roman', serif; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 32px 20px 70px; }
+  .masthead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
+  .brand-text h1 { margin: 0; font-size: 19px; }
+  .brand-text .tag { font-size: 12px; color: var(--muted); }
+  .pill { background: var(--gold-light); color: var(--gold); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 26px; flex-wrap: wrap; }
+  .tab-btn { flex: 1; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .tab-btn:hover { border-color: var(--accent); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); }
+  .tab-btn .num { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+  .tab-btn.active .num { color: var(--gold-light); }
+  .tab-btn .title { font-weight: 700; font-size: 14.5px; margin-top: 3px; }
+  .tab-btn.active .title { color: #fff; }
+  .tab-btn .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tab-btn.active .desc { color: #CFE0E6; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 6px; font-size: 19px; }
+  .card .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 11px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--accent-dark); }
+  .btn.gold { background: var(--gold); }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  .btn.small { padding: 6px 12px; font-size: 12px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ivr-phone { max-width: 320px; margin: 0 auto 16px; background: var(--ink); border-radius: 28px; padding: 18px; color: #fff; }
+  .ivr-screen { background: var(--accent-dark); border-radius: 14px; padding: 20px 16px; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+  .ivr-screen .status { font-size: 12px; color: #CFE0E6; letter-spacing: 0.05em; text-transform: uppercase; }
+  .ivr-screen .msg { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .ivr-options { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .ivr-key { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .ivr-key:hover { background: rgba(255,255,255,0.22); }
+  .staff-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--surface); transition: all 0.3s; }
+  .staff-row.ringing { border-color: var(--gold); background: var(--gold-light); }
+  .staff-row.busy { opacity: 0.5; }
+  .staff-row.answered { border-color: var(--good); background: var(--good-bg); }
+  .staff-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .staff-row.ringing .staff-dot { background: var(--gold); animation: pulse 0.8s infinite; }
+  .staff-row.busy .staff-dot { background: var(--busy); }
+  .staff-row.answered .staff-dot { background: var(--good); }
+  .staff-name { font-weight: 600; font-size: 13.5px; flex: 1; }
+  .staff-status { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .result-card { border: 1.5px solid var(--good); background: var(--good-bg); border-radius: 12px; padding: 16px 18px; margin-top: 14px; display: none; }
+  .result-card.show { display: block; animation: fadeIn 0.3s ease; }
+  .result-card .label { font-size: 11px; font-weight: 700; color: var(--good); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .field-grid div { font-size: 13px; }
+  .field-grid .k { color: var(--muted); font-size: 11px; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 10px 12px; font-size: 12px; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: #FBFAF7; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge.warm { background: var(--warn-bg); color: #8A5A00; }
+  .badge.confirmed { background: var(--good-bg); color: var(--good); }
+  .view-toggle { display: flex; gap: 6px; margin-bottom: 16px; }
+  .view-toggle button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 12.5px; cursor: pointer; font-weight: 600; color: var(--muted); }
+  .view-toggle button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .num { font-size: 24px; font-weight: 700; color: var(--accent); font-family: Georgia, serif; }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .footnote { text-align: center; color: var(--muted); font-size: 12px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <div class="brand-text">
+        <h1 class="display">Tree House Real Estate</h1>
+        <div class="tag">System demo — built by ASH Solutions</div>
+      </div>
+    </div>
+    <div class="pill">LIVE DEMO · SAMPLE DATA</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab-btn active" id="tabbtn-ivr" onclick="showTab('ivr')">
+      <div class="num">CALL ROUTING</div>
+      <div class="title">IVR + Hunt-Group</div>
+      <div class="desc">Zone menu, auto-routing to available staff</div>
+    </div>
+    <div class="tab-btn" id="tabbtn-leads" onclick="showTab('leads')">
+      <div class="num">LEAD MANAGEMENT</div>
+      <div class="title">Leads Table</div>
+      <div class="desc">Admin vs Employee views, permissions</div>
+    </div>
+    <div class="tab-btn" id="tabbtn-ops" onclick="showTab('ops')">
+      <div class="num">CORE OPS</div>
+      <div class="title">Dashboard</div>
+      <div class="desc">Bookings, visits, staff at a glance</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: IVR + HUNT GROUP -->
+  <div class="panel active" id="panel-ivr">
+    <div class="card">
+      <h2>Try It — Simulate an Incoming Call</h2>
+      <div class="sub">Watch how a call finds an available specialist automatically, even if the first two are busy.</div>
+      <div class="ivr-phone">
+        <div class="ivr-screen" id="ivrScreen">
+          <div class="status">Incoming Call</div>
+          <div class="msg">Tap below to simulate a customer calling Tree House</div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn gold" onclick="startCall()" id="startCallBtn">📞 Simulate Incoming Call</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Western Zone Team — Live Routing</h2>
+      <div class="sub">This is what happens behind the scenes as the call searches for an available team member.</div>
+      <div id="staffList"></div>
+      <div class="result-card" id="callResult">
+        <div class="label">✓ Call connected &amp; lead logged</div>
+        <div class="field-grid" id="callFields"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: LEADS -->
+  <div class="panel" id="panel-leads">
+    <div class="card">
+      <h2>Leads Table</h2>
+      <div class="sub">Switch views to see what an employee sees versus what Admin sees.</div>
+      <div class="view-toggle">
+        <button id="viewbtn-admin" class="active" onclick="setView('admin')">Admin View (full data)</button>
+        <button id="viewbtn-employee" onclick="setView('employee')">Employee View (assigned only)</button>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Zone</th><th>Budget</th><th>Type</th><th>Assigned</th><th>Status</th></tr></thead>
+        <tbody id="leadsTableBody"></tbody>
+      </table>
+      <div class="lock-note" style="font-size:11.5px; color:var(--muted); background:var(--cream); padding:8px 12px; border-radius:8px; margin-top:10px;" id="lockNote"></div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: CORE OPS -->
+  <div class="panel" id="panel-ops">
+    <div class="card">
+      <h2>Dashboard Overview</h2>
+      <div class="sub">Leads, bookings, visits, and staff — one connected view.</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="num">184</div><div class="lbl">Active Leads</div></div>
+        <div class="kpi"><div class="num">37</div><div class="lbl">Bookings This Month</div></div>
+        <div class="kpi"><div class="num">12</div><div class="lbl">Visits Scheduled</div></div>
+        <div class="kpi"><div class="num">19</div><div class="lbl">Staff Across 4 Zones</div></div>
+      </div>
+      <button class="btn ghost small" onclick="showTab('leads')">View Leads Table →</button>
+    </div>
+  </div>
+
+  <div class="footnote">This is an illustrative demo using sample data — not connected to your live systems.</div>
+</div>
+
+<script>
+function showTab(name) {
+  ['ivr','leads','ops'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === name);
+    document.getElementById('tabbtn-' + t).classList.toggle('active', t === name);
+  });
+}
+
+const staff = [
+  { name: 'Sneha Sawant', status: 'idle' },
+  { name: 'Mohan Wankhede', status: 'idle' },
+  { name: 'Ritesh Kanojiya', status: 'idle' },
+];
+
+function renderStaff() {
+  const list = document.getElementById('staffList');
+  list.innerHTML = staff.map(s => {
+    const cls = s.status === 'ringing' ? 'ringing' : s.status === 'busy' ? 'busy' : s.status === 'answered' ? 'answered' : '';
+    const label = s.status === 'ringing' ? 'Ringing…' : s.status === 'busy' ? 'Busy — no answer' : s.status === 'answered' ? 'Answered' : 'Available';
+    return `<div class="staff-row ${cls}"><div class="staff-dot"></div><div class="staff-name">${s.name}</div><div class="staff-status">${label}</div></div>`;
+  }).join('');
+}
+
+function updateScreen(status, msg) {
+  document.getElementById('ivrScreen').innerHTML = `<div class="status">${status}</div><div class="msg">${msg}</div>`;
+}
+
+async function startCall() {
+  document.getElementById('startCallBtn').disabled = true;
+  document.getElementById('callResult').classList.remove('show');
+  staff.forEach(s => s.status = 'idle');
+  renderStaff();
+
+  updateScreen('Incoming Call', '"Namaste, Tree House Real Estate mein aapka swagat hai."');
+  await sleep(1400);
+
+  updateScreen('Zone Menu', '"Western ke liye 1 dabaayein, Central ke liye 2, Harbour ke liye 3, Navi Mumbai ke liye 4."');
+  await sleep(1600);
+
+  updateScreen('Customer selected', 'Caller pressed 1 — Western Zone');
+  await sleep(1200);
+
+  // Try staff 1 - busy
+  staff[0].status = 'ringing'; renderStaff();
+  updateScreen('Routing', 'Trying Sneha Sawant…');
+  await sleep(1300);
+  staff[0].status = 'busy'; renderStaff();
+  await sleep(700);
+
+  // Try staff 2 - busy
+  staff[1].status = 'ringing'; renderStaff();
+  updateScreen('Routing', 'No answer — trying Mohan Wankhede…');
+  await sleep(1300);
+  staff[1].status = 'busy'; renderStaff();
+  await sleep(700);
+
+  // Try staff 3 - answered
+  staff[2].status = 'ringing'; renderStaff();
+  updateScreen('Routing', 'No answer — trying Ritesh Kanojiya…');
+  await sleep(1300);
+  staff[2].status = 'answered'; renderStaff();
+  updateScreen('Connected', 'Ritesh Kanojiya answered the call ✓');
+  await sleep(600);
+
+  const result = document.getElementById('callResult');
+  document.getElementById('callFields').innerHTML = `
+    <div><span class="k">Zone</span>Western</div>
+    <div><span class="k">Connected To</span>Ritesh Kanojiya</div>
+    <div><span class="k">Attempts Before Answer</span>3</div>
+    <div><span class="k">Lead Status</span>Auto-logged</div>
+  `;
+  result.classList.add('show');
+  document.getElementById('startCallBtn').disabled = false;
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// LEADS
+let currentView = 'admin';
+const leads = [
+  { name: 'Meena Rautela', zone: 'Western', budget: 'Select Budget', type: 'Enquiry', assigned: 'Ritesh Kanojiya', status: 'warm' },
+  { name: 'Salman Shaikh', zone: 'Central', budget: '₹20–25 L', type: 'Confirmed', assigned: 'Sneha Sawant', status: 'confirmed' },
+  { name: 'Ashok Vaswani', zone: 'Western', budget: '0–20 L', type: 'Enquiry', assigned: 'Ritesh Kanojiya', status: 'warm' },
+  { name: 'Raju Patil', zone: 'Harbour', budget: '20–25 L', type: 'Broker', assigned: 'Mohan Wankhede', status: 'warm' },
+];
+const employeeName = 'Ritesh Kanojiya';
+
+function renderLeads() {
+  const body = document.getElementById('leadsTableBody');
+  const visible = currentView === 'admin' ? leads : leads.filter(l => l.assigned === employeeName);
+  body.innerHTML = visible.map(l => `
+    <tr><td>${l.name}</td><td>${l.zone}</td><td>${l.budget}</td><td>${l.type}</td><td>${l.assigned}</td>
+    <td><span class="badge ${l.status}">${l.status === 'confirmed' ? 'Confirmed' : 'Warm'}</span></td></tr>
+  `).join('');
+  document.getElementById('lockNote').textContent = currentView === 'admin'
+    ? 'Admin view: full data across all zones and staff.'
+    : `Employee view (as ${employeeName}): only assigned leads are visible.`;
+}
+function setView(view) {
+  currentView = view;
+  document.getElementById('viewbtn-admin').classList.toggle('active', view === 'admin');
+  document.getElementById('viewbtn-employee').classList.toggle('active', view === 'employee');
+  renderLeads();
+}
+
+renderStaff();
+renderLeads();
+</script>
+</body>
+</html>
